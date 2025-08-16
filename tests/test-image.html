@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Imagem</title>
+</head>
+<body>
+    <h1>Teste de Carregamento de Imagem</h1>
+    
+    <h2>1. Imagem Direta</h2>
+    <img src="/img/user-avatar.png" alt="Avatar direto" style="width: 100px; height: 100px; border: 2px solid green;">
+    
+    <h2>2. Imagem via JavaScript</h2>
+    <img id="js-avatar" alt="Avatar JS" style="width: 100px; height: 100px; border: 2px solid blue;">
+    
+    <h2>3. Teste de URLs</h2>
+    <div id="test-results"></div>
+    
+    <script>
+        // Testar carregamento via JavaScript
+        document.getElementById('js-avatar').src = '/img/user-avatar.png';
+        
+        // Testar diferentes URLs
+        const urls = [
+            '/img/user-avatar.png',
+            'img/user-avatar.png',
+            '/images/user-avatar.png',
+            'images/user-avatar.png',
+            '/public/images/user-avatar.png'
+        ];
+        
+        const resultsDiv = document.getElementById('test-results');
+        
+        urls.forEach(async (url, index) => {
+            try {
+                const response = await fetch(url);
+                const status = response.status;
+                const statusText = response.ok ? '✅ OK' : '❌ ERRO';
+                resultsDiv.innerHTML += `<p>${statusText} ${url} - Status: ${status}</p>`;
+            } catch (error) {
+                resultsDiv.innerHTML += `<p>❌ ERRO ${url} - Erro: ${error.message}</p>`;
+            }
+        });
+        
+        // Log adicional
+        console.log('Página carregada, testando URLs...');
+    </script>
+</body>
+</html> 

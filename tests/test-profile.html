@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Perfil</title>
+</head>
+<body>
+    <h1>Teste de Atualização de Perfil</h1>
+    
+    <div id="login-section">
+        <h2>1. Fazer Login</h2>
+        <button onclick="fazerLogin()">Login</button>
+        <div id="login-result"></div>
+    </div>
+
+    <div id="profile-section" style="display: none;">
+        <h2>2. Dados Atuais</h2>
+        <div id="current-data"></div>
+        
+        <h2>3. Atualizar Perfil</h2>
+        <form id="test-form">
+            <p>Nome: <input type="text" id="nome" value="Borracha Teste"></p>
+            <p>Email: <input type="email" id="email" value="kajudistribuidora@live.com"></p>
+            <p>Telefone: <input type="tel" id="telefone" value="(11) 99999-9999"></p>
+            <p>Endereço: <input type="text" id="endereco" value="Rua das Flores, 123"></p>
+            <button type="submit">Salvar</button>
+        </form>
+        <div id="update-result"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+        let currentToken = null;
+
+        async function fazerLogin() {
+            try {
+                const response = await fetch(`${API_URL}/usuarios/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'kajudistribuidora@live.com',
+                        senha: '123456'
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    currentToken = result.token;
+                    document.getElementById('login-result').innerHTML = '<p style="color: green;">Login OK!</p>';
+                    document.getElementById('profile-section').style.display = 'block';
+                    carregarDadosAtuais();
+                } else {
+                    document.getElementById('login-result').innerHTML = '<p style="color: red;">Erro: ' + result.message + '</p>';
+                }
+            } catch (error) {
+                document.getElementById('login-result').innerHTML = '<p style="color: red;">Erro: ' + error.message + '</p>';
+            }
+        }
+
+        async function carregarDadosAtuais() {
+            try {
+                const response = await fetch(`${API_URL}/usuarios/perfil`, {
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('current-data').innerHTML = `
+                        <p><strong>Nome:</strong> ${result.nome}</p>
+                        <p><strong>Email:</strong> ${result.email}</p>
+                        <p><strong>Telefone:</strong> ${result.telefone || 'Não informado'}</p>
+                        <p><strong>Endereço:</strong> ${result.endereco || 'Não informado'}</p>
+                    `;
+                }
+            } catch (error) {
+                console.error('Erro ao carregar dados:', error);
+            }
+        }
+
+        document.getElementById('test-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                nome: document.getElementById('nome').value,
+                email: document.getElementById('email').value,
+                telefone: document.getElementById('telefone').value,
+                endereco: document.getElementById('endereco').value
+            };
+
+            console.log('Enviando dados:', data);
+
+            try {
+                const response = await fetch(`${API_URL}/usuarios/perfil`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentToken}`
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('update-result').innerHTML = '<p style="color: green;">Perfil atualizado com sucesso!</p>';
+                    carregarDadosAtuais(); // Recarregar dados
+                } else {
+                    document.getElementById('update-result').innerHTML = '<p style="color: red;">Erro: ' + result.message + '</p>';
+                }
+            } catch (error) {
+                document.getElementById('update-result').innerHTML = '<p style="color: red;">Erro: ' + error.message + '</p>';
+                console.error('Erro completo:', error);
+            }
+        });
+    </script>
+</body>
+</html> 

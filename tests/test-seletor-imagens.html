@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🖼️ Teste - Seletor de Imagens</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+        .demo-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .preview-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .preview-area.has-image {
+            border-color: #198754;
+            background-color: #f8f9fa;
+        }
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .imagem-card:hover {
+            transform: translateY(-2px);
+            transition: transform 0.2s ease;
+        }
+        .image-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <!-- Cabeçalho -->
+        <div class="text-center mb-4">
+            <h1 class="display-5 text-primary">
+                <i class="fas fa-images me-3"></i>Seletor de Imagens
+            </h1>
+            <p class="lead text-muted">
+                Teste o novo sistema de seleção de imagens com navegação por pastas
+            </p>
+        </div>
+        
+        <!-- Área de Demonstração -->
+        <div class="row">
+            <div class="col-md-6">
+                <h3><i class="fas fa-cog me-2"></i>Configuração</h3>
+                
+                <div class="mb-3">
+                    <label for="produtoNome" class="form-label">Nome do Produto</label>
+                    <input type="text" class="form-control" id="produtoNome" value="Produto de Teste">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="produtoImagem" class="form-label">Imagem do Produto</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="produtoImagem" placeholder="Nenhuma imagem selecionada" readonly>
+                        <button type="button" class="btn btn-primary" onclick="abrirSeletorImagem()">
+                            <i class="fas fa-folder-open me-2"></i>Selecionar Imagem
+                        </button>
+                    </div>
+                    <div class="form-text">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Clique no botão para navegar pelas imagens disponíveis
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-success btn-lg" onclick="demonstrarSelecao()">
+                        <i class="fas fa-play me-2"></i>Demonstrar Seleção
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="limparSelecao()">
+                        <i class="fas fa-times me-2"></i>Limpar Seleção
+                    </button>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <h3><i class="fas fa-eye me-2"></i>Visualização</h3>
+                
+                <div id="previewArea" class="preview-area">
+                    <div class="text-muted">
+                        <i class="fas fa-image fa-3x mb-3"></i>
+                        <h5>Nenhuma imagem selecionada</h5>
+                        <p>Use o seletor ao lado para escolher uma imagem</p>
+                    </div>
+                </div>
+                
+                <div id="imageInfo" class="image-info" style="display: none;">
+                    <h6><i class="fas fa-info-circle me-2"></i>Informações da Imagem</h6>
+                    <div id="imageDetails"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recursos do Seletor -->
+        <div class="mt-5">
+            <h3><i class="fas fa-star me-2"></i>Recursos do Seletor</h3>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-folder-tree fa-2x text-primary mb-3"></i>
+                            <h5>Navegação por Pastas</h5>
+                            <p class="card-text">Explore todas as pastas de imagens organizadas por categorias</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-search fa-2x text-success mb-3"></i>
+                            <h5>Busca Inteligente</h5>
+                            <p class="card-text">Filtre imagens por nome ou categoria rapidamente</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-eye fa-2x text-info mb-3"></i>
+                            <h5>Preview Visual</h5>
+                            <p class="card-text">Visualize as imagens antes de selecionar com informações detalhadas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Seletor de Imagens (copiado do admin.html) -->
+    <div class="modal fade" id="imagemModal" tabindex="-1" aria-labelledby="imagemModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="imagemModalLabel">
+                        <i class="fas fa-images me-2"></i>Selecionar Imagem
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Navegação por pastas -->
+                    <div class="mb-3">
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb" id="imagemBreadcrumb">
+                                <li class="breadcrumb-item active">
+                                    <i class="fas fa-home me-1"></i>Imagens
+                                </li>
+                            </ol>
+                        </nav>
+                    </div>
+                    
+                    <!-- Filtros -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" class="form-control" id="imagemSearch" placeholder="Buscar imagens...">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <select class="form-select" id="imagemFiltro">
+                                <option value="">Todas as pastas</option>
+                                <option value="sandalias">Sandálias</option>
+                                <option value="abdominal">Abdominal</option>
+                                <option value="tatames">Tatames</option>
+                                <option value="step">Step</option>
+                                <option value="fitness">Fitness</option>
+                                <option value="borracha">Borracha</option>
+                                <option value="construcao">Construção</option>
+                                <option value="natacao">Natação</option>
+                                <option value="pisos">Pisos</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Loading -->
+                    <div id="imagemLoading" class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Carregando...</span>
+                        </div>
+                        <div class="mt-2">Carregando imagens...</div>
+                    </div>
+                    
+                    <!-- Grid de imagens -->
+                    <div id="imagemGrid" class="row g-3" style="max-height: 400px; overflow-y: auto; display: none;">
+                        <!-- Imagens serão inseridas aqui dinamicamente -->
+                    </div>
+                    
+                    <!-- Imagem selecionada -->
+                    <div id="imagemSelecionada" class="mt-3" style="display: none;">
+                        <div class="alert alert-info">
+                            <strong>
+                                <i class="fas fa-check-circle me-2"></i>Imagem selecionada:
+                            </strong>
+                            <span id="imagemSelecionadaNome"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="confirmarImagem" disabled onclick="confirmarSelecaoImagem()">
+                        <i class="fas fa-check me-2"></i>Usar esta Imagem
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Variáveis globais
+        let imagensDisponiveis = [];
+        let imagemSelecionadaAtual = null;
+        
+        // Função para abrir o modal de seleção de imagens
+        function abrirSeletorImagem() {
+            const modal = new bootstrap.Modal(document.getElementById('imagemModal'));
+            modal.show();
+            carregarImagens();
+        }
+        
+        // Carregar imagens do servidor
+        async function carregarImagens() {
+            try {
+                document.getElementById('imagemLoading').style.display = 'block';
+                document.getElementById('imagemGrid').style.display = 'none';
+                
+                const response = await fetch('/api/produtos/images');
+                if (!response.ok) throw new Error('Erro ao carregar imagens');
+                
+                imagensDisponiveis = await response.json();
+                console.log('Imagens carregadas:', imagensDisponiveis);
+                
+                renderizarImagens();
+                
+            } catch (error) {
+                console.error('Erro ao carregar imagens:', error);
+                alert('Erro ao carregar imagens: ' + error.message);
+            } finally {
+                document.getElementById('imagemLoading').style.display = 'none';
+                document.getElementById('imagemGrid').style.display = 'block';
+            }
+        }
+        
+        // Renderizar grid de imagens
+        function renderizarImagens() {
+            const grid = document.getElementById('imagemGrid');
+            const filtro = document.getElementById('imagemFiltro').value;
+            const busca = document.getElementById('imagemSearch').value.toLowerCase();
+            
+            // Filtrar imagens
+            let imagensFiltradas = imagensDisponiveis.filter(item => {
+                if (item.type !== 'file') return false;
+                
+                // Filtro por pasta
+                if (filtro && !item.path.startsWith(filtro)) return false;
+                
+                // Filtro por busca
+                if (busca && !item.name.toLowerCase().includes(busca)) return false;
+                
+                return true;
+            });
+            
+            grid.innerHTML = '';
+            
+            if (imagensFiltradas.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12">
+                        <div class="alert alert-info text-center">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Nenhuma imagem encontrada com os filtros aplicados.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            imagensFiltradas.forEach(imagem => {
+                const div = document.createElement('div');
+                div.className = 'col-md-3 col-sm-4 col-6';
+                
+                const sizeText = formatFileSize(imagem.size);
+                const folderName = imagem.parent || 'raiz';
+                
+                div.innerHTML = `
+                    <div class="card h-100 imagem-card" style="cursor: pointer;" 
+                         onclick="selecionarImagem('${imagem.path}', '${imagem.name}', ${imagem.size})">
+                        <div class="card-img-top position-relative" style="height: 120px; overflow: hidden; background: #f8f9fa;">
+                            <img src="${imagem.url}" 
+                                 alt="${imagem.name}" 
+                                 class="w-100 h-100"
+                                 style="object-fit: cover;"
+                                 onerror="this.src='images/produto-sem-imagem.jpg'">
+                            <div class="position-absolute top-0 end-0 m-1">
+                                <small class="badge bg-secondary">${sizeText}</small>
+                            </div>
+                        </div>
+                        <div class="card-body p-2">
+                            <h6 class="card-title small mb-1" title="${imagem.name}">${truncateText(imagem.name, 20)}</h6>
+                            <small class="text-muted">
+                                <i class="fas fa-folder me-1"></i>${folderName}
+                            </small>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(div);
+            });
+        }
+        
+        // Selecionar uma imagem
+        function selecionarImagem(path, name, size) {
+            imagemSelecionadaAtual = { path, name, size };
+            
+            // Remover seleção anterior
+            document.querySelectorAll('.imagem-card').forEach(card => {
+                card.classList.remove('border-primary', 'shadow');
+            });
+            
+            // Adicionar seleção atual
+            event.currentTarget.classList.add('border-primary', 'shadow');
+            
+            // Mostrar imagem selecionada
+            document.getElementById('imagemSelecionada').style.display = 'block';
+            document.getElementById('imagemSelecionadaNome').textContent = name;
+            
+            // Habilitar botão confirmar
+            document.getElementById('confirmarImagem').disabled = false;
+        }
+        
+        // Confirmar seleção da imagem
+        function confirmarSelecaoImagem() {
+            if (imagemSelecionadaAtual) {
+                // Definir o caminho da imagem no input
+                document.getElementById('produtoImagem').value = `images/${imagemSelecionadaAtual.path}`;
+                
+                // Atualizar preview
+                atualizarPreview();
+                
+                // Fechar modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('imagemModal'));
+                modal.hide();
+                
+                // Mostrar sucesso
+                mostrarMensagem('Imagem selecionada com sucesso!', 'success');
+            }
+        }
+        
+        // Atualizar preview da imagem
+        function atualizarPreview() {
+            const imagemPath = document.getElementById('produtoImagem').value;
+            const previewArea = document.getElementById('previewArea');
+            const imageInfo = document.getElementById('imageInfo');
+            
+            if (imagemPath && imagemSelecionadaAtual) {
+                previewArea.className = 'preview-area has-image';
+                previewArea.innerHTML = `
+                    <img src="${imagemPath}" alt="Preview" class="preview-image">
+                `;
+                
+                // Mostrar informações da imagem
+                imageInfo.style.display = 'block';
+                document.getElementById('imageDetails').innerHTML = `
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <strong>Nome:</strong><br>
+                            <span class="text-muted">${imagemSelecionadaAtual.name}</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <strong>Tamanho:</strong><br>
+                            <span class="text-muted">${formatFileSize(imagemSelecionadaAtual.size)}</span>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <strong>Caminho:</strong><br>
+                            <code class="text-primary">${imagemPath}</code>
+                        </div>
+                    </div>
+                `;
+            } else {
+                limparPreview();
+            }
+        }
+        
+        // Limpar preview
+        function limparPreview() {
+            const previewArea = document.getElementById('previewArea');
+            const imageInfo = document.getElementById('imageInfo');
+            
+            previewArea.className = 'preview-area';
+            previewArea.innerHTML = `
+                <div class="text-muted">
+                    <i class="fas fa-image fa-3x mb-3"></i>
+                    <h5>Nenhuma imagem selecionada</h5>
+                    <p>Use o seletor ao lado para escolher uma imagem</p>
+                </div>
+            `;
+            
+            imageInfo.style.display = 'none';
+        }
+        
+        // Demonstrar seleção automaticamente
+        function demonstrarSelecao() {
+            mostrarMensagem('Abrindo seletor de imagens...', 'info');
+            setTimeout(() => {
+                abrirSeletorImagem();
+            }, 500);
+        }
+        
+        // Limpar seleção
+        function limparSelecao() {
+            document.getElementById('produtoImagem').value = '';
+            imagemSelecionadaAtual = null;
+            limparPreview();
+            mostrarMensagem('Seleção limpa!', 'info');
+        }
+        
+        // Mostrar mensagem
+        function mostrarMensagem(texto, tipo = 'success') {
+            // Criar elemento de alerta
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${tipo === 'error' ? 'danger' : tipo} alert-dismissible fade show position-fixed`;
+            alert.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alert.innerHTML = `
+                ${texto}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alert);
+            
+            // Remover automaticamente
+            setTimeout(() => {
+                alert.remove();
+            }, 3000);
+        }
+        
+        // Funções utilitárias
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+        
+        function truncateText(text, maxLength) {
+            if (!text || text.length <= maxLength) return text;
+            return text.substring(0, maxLength) + '...';
+        }
+        
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Filtro por pasta
+            const filtroSelect = document.getElementById('imagemFiltro');
+            if (filtroSelect) {
+                filtroSelect.addEventListener('change', renderizarImagens);
+            }
+            
+            // Busca por nome
+            const searchInput = document.getElementById('imagemSearch');
+            if (searchInput) {
+                searchInput.addEventListener('input', debounce(renderizarImagens, 300));
+            }
+            
+            // Reset quando fechar modal
+            const imagemModal = document.getElementById('imagemModal');
+            if (imagemModal) {
+                imagemModal.addEventListener('hidden.bs.modal', function() {
+                    document.getElementById('imagemSelecionada').style.display = 'none';
+                    document.getElementById('confirmarImagem').disabled = true;
+                    document.getElementById('imagemSearch').value = '';
+                    document.getElementById('imagemFiltro').value = '';
+                });
+            }
+            
+            console.log('Página de teste do seletor de imagens carregada!');
+        });
+    </script>
+</body>
+</html> 

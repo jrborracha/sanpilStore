@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Perfil</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .user-info { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .form-group { margin: 10px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        .avatar { width: 100px; height: 100px; border-radius: 50%; }
+        .log { background: #f0f0f0; padding: 10px; margin: 10px 0; font-family: monospace; font-size: 12px; max-height: 200px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Teste de Perfil - Diagnóstico</h1>
+        
+        <div class="log" id="log"></div>
+        
+        <div id="auth-section">
+            <h2>1. Login</h2>
+            <button onclick="doLogin()">Fazer Login</button>
+        </div>
+
+        <div id="profile-section" style="display: none;">
+            <h2>2. Dados do Perfil</h2>
+            
+            <div class="user-info">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <img id="profile-avatar-img" src="/img/user-avatar.png" alt="Avatar" class="avatar">
+                    <div>
+                        <h3 id="profile-name">Nome</h3>
+                        <p id="profile-email">Email</p>
+                        <p>Membro desde: <span id="profile-created-at">--</span></p>
+                    </div>
+                </div>
+            </div>
+            
+            <h3>3. Editar Dados</h3>
+            <form id="profile-form">
+                <div class="form-group">
+                    <label for="nome">Nome:</label>
+                    <input type="text" id="nome" name="nome">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email">
+                </div>
+                <div class="form-group">
+                    <label for="telefone">Telefone:</label>
+                    <input type="tel" id="telefone" name="telefone">
+                </div>
+                <div class="form-group">
+                    <label for="data_nascimento">Data de Nascimento:</label>
+                    <input type="date" id="data_nascimento" name="data_nascimento">
+                </div>
+                <div class="form-group">
+                    <label for="endereco">Endereço:</label>
+                    <textarea id="endereco" name="endereco"></textarea>
+                </div>
+                <button type="submit">Salvar Alterações</button>
+                <button type="button" onclick="loadProfile()">Recarregar Dados</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+        let currentToken = localStorage.getItem('authToken');
+        
+        function log(message) {
+            const logEl = document.getElementById('log');
+            logEl.innerHTML += '<div>' + new Date().toLocaleTimeString() + ': ' + message + '</div>';
+            logEl.scrollTop = logEl.scrollHeight;
+            console.log(message);
+        }
+
+        async function doLogin() {
+            try {
+                log('Iniciando login...');
+                
+                const response = await fetch(`${API_URL}/usuarios/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'kajudistribuidora@live.com',
+                        senha: '123456'
+                    })
+                });
+
+                const result = await response.json();
+                log('Resposta do login: ' + JSON.stringify(result));
+                
+                if (response.ok) {
+                    currentToken = result.token;
+                    localStorage.setItem('authToken', currentToken);
+                    log('Login OK! Token: ' + currentToken.substring(0, 20) + '...');
+                    document.getElementById('profile-section').style.display = 'block';
+                    loadProfile();
+                } else {
+                    log('ERRO no login: ' + result.message);
+                }
+            } catch (error) {
+                log('ERRO de conexão: ' + error.message);
+            }
+        }
+
+        async function loadProfile() {
+            try {
+                log('Carregando perfil...');
+                
+                if (!currentToken) {
+                    log('ERRO: Token não encontrado');
+                    return;
+                }
+
+                const response = await fetch(`${API_URL}/usuarios/perfil`, {
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                });
+
+                log('Status da resposta: ' + response.status);
+                const result = await response.json();
+                log('Dados recebidos: ' + JSON.stringify(result, null, 2));
+                
+                if (response.ok) {
+                    // Atualizar interface
+                    document.getElementById('profile-name').textContent = result.nome;
+                    document.getElementById('profile-email').textContent = result.email;
+                    
+                    if (result.created_at) {
+                        const date = new Date(result.created_at);
+                        document.getElementById('profile-created-at').textContent = date.toLocaleDateString('pt-BR');
+                    }
+                    
+                    // Atualizar imagem
+                    if (result.foto_perfil) {
+                        const imgSrc = `/img/${result.foto_perfil}`;
+                        document.getElementById('profile-avatar-img').src = imgSrc;
+                        log('Imagem carregada: ' + imgSrc);
+                    }
+                    
+                    // Preencher formulário
+                    document.getElementById('nome').value = result.nome || '';
+                    document.getElementById('email').value = result.email || '';
+                    document.getElementById('telefone').value = result.telefone || '';
+                    document.getElementById('endereco').value = result.endereco || '';
+                    
+                    if (result.data_nascimento) {
+                        const date = new Date(result.data_nascimento);
+                        document.getElementById('data_nascimento').value = date.toISOString().split('T')[0];
+                    }
+                    
+                    log('Perfil carregado com sucesso!');
+                } else {
+                    log('ERRO ao carregar perfil: ' + result.message);
+                }
+            } catch (error) {
+                log('ERRO de conexão ao carregar perfil: ' + error.message);
+            }
+        }
+
+        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            try {
+                log('Salvando alterações...');
+                
+                const formData = new FormData(e.target);
+                const data = {
+                    nome: formData.get('nome'),
+                    email: formData.get('email'),
+                    telefone: formData.get('telefone'),
+                    data_nascimento: formData.get('data_nascimento'),
+                    endereco: formData.get('endereco')
+                };
+                
+                log('Dados a serem salvos: ' + JSON.stringify(data));
+
+                const response = await fetch(`${API_URL}/usuarios/perfil`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentToken}`
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                log('Resposta do save: ' + JSON.stringify(result));
+                
+                if (response.ok) {
+                    log('✅ Dados salvos com sucesso!');
+                    loadProfile(); // Recarregar dados
+                } else {
+                    log('❌ ERRO ao salvar: ' + result.message);
+                }
+            } catch (error) {
+                log('❌ ERRO de conexão ao salvar: ' + error.message);
+            }
+        });
+
+        // Verificar se já está logado
+        window.onload = function() {
+            log('Página carregada');
+            if (currentToken) {
+                log('Token encontrado: ' + currentToken.substring(0, 20) + '...');
+                document.getElementById('profile-section').style.display = 'block';
+                loadProfile();
+            } else {
+                log('Nenhum token encontrado');
+            }
+        };
+    </script>
+</body>
+</html> 

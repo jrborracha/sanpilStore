@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Upload Avatar</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .avatar { width: 150px; height: 150px; border-radius: 50%; border: 3px solid #ddd; }
+        .upload-section { margin: 20px 0; padding: 20px; border: 2px dashed #ddd; text-align: center; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; font-family: monospace; font-size: 12px; max-height: 300px; overflow-y: auto; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Teste de Upload de Avatar</h1>
+    
+    <div class="log" id="log"></div>
+    
+    <div id="login-section">
+        <h2>1. Login</h2>
+        <button onclick="doLogin()">Fazer Login</button>
+    </div>
+
+    <div id="upload-section" style="display: none;">
+        <h2>2. Avatar Atual</h2>
+        <img id="current-avatar" src="/img/user-avatar.png" alt="Avatar atual" class="avatar">
+        
+        <h2>3. Upload de Nova Imagem</h2>
+        <div class="upload-section">
+            <input type="file" id="avatar-input" accept="image/*">
+            <button onclick="uploadAvatar()">Fazer Upload</button>
+            <button onclick="selectFile()">Selecionar Arquivo</button>
+        </div>
+        
+        <h2>4. Preview</h2>
+        <img id="preview-avatar" src="/img/user-avatar.png" alt="Preview" class="avatar">
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+        let currentToken = localStorage.getItem('authToken');
+        
+        function log(message, type = 'info') {
+            const logEl = document.getElementById('log');
+            const color = type === 'error' ? 'red' : type === 'success' ? 'green' : 'black';
+            logEl.innerHTML += `<div style="color: ${color};">${new Date().toLocaleTimeString()}: ${message}</div>`;
+            logEl.scrollTop = logEl.scrollHeight;
+            console.log(message);
+        }
+
+        async function doLogin() {
+            try {
+                log('Fazendo login...', 'info');
+                
+                const response = await fetch(`${API_URL}/usuarios/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'kajudistribuidora@live.com',
+                        senha: '123456'
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    currentToken = result.token;
+                    localStorage.setItem('authToken', currentToken);
+                    log('✅ Login realizado com sucesso!', 'success');
+                    document.getElementById('upload-section').style.display = 'block';
+                    loadCurrentAvatar();
+                } else {
+                    log('❌ Erro no login: ' + result.message, 'error');
+                }
+            } catch (error) {
+                log('❌ Erro de conexão: ' + error.message, 'error');
+            }
+        }
+
+        async function loadCurrentAvatar() {
+            try {
+                const response = await fetch(`${API_URL}/usuarios/perfil`, {
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                });
+
+                const result = await response.json();
+                
+                if (response.ok && result.foto_perfil) {
+                    const avatarUrl = `/img/${result.foto_perfil}`;
+                    document.getElementById('current-avatar').src = avatarUrl;
+                    document.getElementById('preview-avatar').src = avatarUrl;
+                    log('Avatar atual carregado: ' + result.foto_perfil, 'success');
+                }
+            } catch (error) {
+                log('Erro ao carregar avatar atual: ' + error.message, 'error');
+            }
+        }
+
+        function selectFile() {
+            document.getElementById('avatar-input').click();
+        }
+
+        document.getElementById('avatar-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                log('Arquivo selecionado: ' + file.name + ' (' + (file.size / 1024).toFixed(2) + ' KB)', 'info');
+                
+                // Mostrar preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('preview-avatar').src = e.target.result;
+                    log('Preview atualizado', 'info');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        async function uploadAvatar() {
+            const fileInput = document.getElementById('avatar-input');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                log('❌ Nenhum arquivo selecionado!', 'error');
+                return;
+            }
+
+            if (!file.type.startsWith('image/')) {
+                log('❌ Apenas arquivos de imagem são permitidos!', 'error');
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                log('❌ Arquivo muito grande! Máximo 5MB.', 'error');
+                return;
+            }
+
+            try {
+                log('🔄 Fazendo upload...', 'info');
+                
+                const formData = new FormData();
+                formData.append('avatar', file);
+
+                const response = await fetch(`${API_URL}/usuarios/upload-avatar`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${currentToken}`
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+                log('Resposta do servidor: ' + JSON.stringify(result), 'info');
+
+                if (response.ok) {
+                    log('✅ Upload realizado com sucesso!', 'success');
+                    log('Nova imagem: ' + result.urlImagem, 'success');
+                    
+                    // Atualizar avatar atual
+                    document.getElementById('current-avatar').src = result.urlImagem;
+                    document.getElementById('preview-avatar').src = result.urlImagem;
+                    
+                    // Limpar input
+                    fileInput.value = '';
+                } else {
+                    log('❌ Erro no upload: ' + result.message, 'error');
+                }
+            } catch (error) {
+                log('❌ Erro de conexão: ' + error.message, 'error');
+            }
+        }
+
+        // Verificar se já está logado
+        window.onload = function() {
+            log('Página carregada', 'info');
+            if (currentToken) {
+                log('Token encontrado no localStorage', 'success');
+                document.getElementById('upload-section').style.display = 'block';
+                loadCurrentAvatar();
+            } else {
+                log('Nenhum token encontrado - faça login primeiro', 'info');
+            }
+        };
+    </script>
+</body>
+</html> 

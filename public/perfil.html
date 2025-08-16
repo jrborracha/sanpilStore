@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Perfil do usuário">
+    <title>Meu Perfil - Shop Online</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="profile-page">
+    <header class="main-header">
+        <div class="container header-container">
+            <h1 class="logo"><a href="/" style="color: white; text-decoration: none;">Shopping</a></h1>
+            
+            <form class="search-form" role="search" aria-label="Buscar produtos">
+                <div class="search-container">
+                    <input type="text" placeholder="Pesquisar produtos..." class="search-input" aria-label="Campo de busca">
+                    <button type="submit" class="search-button" aria-label="Buscar">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Links de autenticação (quando não logado) -->
+            <div class="auth-links" id="auth-links" style="display: none;">
+                <button class="auth-button cadastrar-btn" id="cadastrar-btn">
+                    Cadastrar
+                </button>
+                <button class="auth-button entrar-btn" id="entrar-btn">
+                    Entre
+                </button>
+            </div>
+            
+            <!-- Perfil do usuário (quando logado) -->
+            <div class="user-profile" id="user-profile">
+                <div class="user-avatar">
+                    <img src="img/user-avatar.png" alt="Foto do usuário" id="user-avatar-img">
+                </div>
+                <span class="user-name" id="user-name">Usuário</span>
+                <button class="logout-btn" id="logout-btn" aria-label="Fazer logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+            
+            <div class="cart-header">
+                <a href="/" class="back-to-shop">
+                    <i class="fas fa-arrow-left"></i>
+                    Voltar à loja
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container main-container">
+        <div class="profile-container">
+            <div class="profile-header">
+                <div class="profile-avatar-large">
+                    <img src="img/user-avatar.png" alt="Foto do perfil" id="profile-avatar-img">
+                    <button class="change-avatar-btn" id="change-avatar-btn" aria-label="Alterar foto do perfil">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                </div>
+                <div class="profile-info">
+                    <h1 id="profile-name">Nome do Usuário</h1>
+                    <p id="profile-email">email@exemplo.com</p>
+                    <p class="profile-member-since">Membro desde: <span id="profile-created-at">--</span></p>
+                </div>
+            </div>
+
+            <div class="profile-content">
+                <div class="profile-tabs">
+                    <button class="tab-btn active" data-tab="personal">
+                        <i class="fas fa-user"></i>
+                        Dados Pessoais
+                    </button>
+                    <button class="tab-btn" data-tab="security">
+                        <i class="fas fa-lock"></i>
+                        Segurança
+                    </button>
+                    <button class="tab-btn" data-tab="orders">
+                        <i class="fas fa-shopping-bag"></i>
+                        Meus Pedidos
+                    </button>
+                </div>
+
+                <!-- Aba Dados Pessoais -->
+                <div class="tab-content active" id="personal-tab">
+                    <div class="profile-form-container">
+                        <h2>Informações Pessoais</h2>
+                        <form id="profile-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="profile-form-nome">Nome Completo:</label>
+                                    <input type="text" id="profile-form-nome" name="nome" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-form-email">Email:</label>
+                                    <input type="email" id="profile-form-email" name="email" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="profile-form-telefone">Telefone:</label>
+                                    <input type="tel" id="profile-form-telefone" name="telefone">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-form-nascimento">Data de Nascimento:</label>
+                                    <input type="date" id="profile-form-nascimento" name="data_nascimento">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-form-endereco">Endereço:</label>
+                                <textarea id="profile-form-endereco" name="endereco" rows="3" placeholder="Rua, número, complemento, bairro, cidade, estado"></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    Salvar Alterações
+                                </button>
+                                <button type="button" class="btn-secondary" id="cancel-edit">
+                                    <i class="fas fa-times"></i>
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Aba Segurança -->
+                <div class="tab-content" id="security-tab">
+                    <div class="profile-form-container">
+                        <h2>Alterar Senha</h2>
+                        <form id="password-form">
+                            <div class="form-group">
+                                <label for="current-password">Senha Atual:</label>
+                                <input type="password" id="current-password" name="senhaAtual" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="new-password">Nova Senha:</label>
+                                <input type="password" id="new-password" name="novaSenha" required minlength="6">
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm-password">Confirmar Nova Senha:</label>
+                                <input type="password" id="confirm-password" name="confirmarSenha" required minlength="6">
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-key"></i>
+                                    Alterar Senha
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Aba Meus Pedidos -->
+                <div class="tab-content" id="orders-tab">
+                    <div class="profile-form-container">
+                        <h2>Histórico de Pedidos</h2>
+                        <div class="orders-list" id="orders-list">
+                            <div class="empty-orders">
+                                <i class="fas fa-shopping-bag"></i>
+                                <p>Você ainda não fez nenhum pedido.</p>
+                                <a href="/" class="btn-primary">Começar a Comprar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="main-footer">
+        <div class="container">
+            <p>&copy; 2023 Shopping. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Input oculto para upload de avatar -->
+    <input type="file" id="avatar-input" accept="image/*" style="display: none;">
+
+    <script src="js/perfil.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste API</title>
+</head>
+<body>
+    <h1>Teste de API</h1>
+    <div id="resultado"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const resultado = document.getElementById('resultado');
+            resultado.innerHTML = '<p>Testando API...</p>';
+
+            try {
+                // Testar API de produtos
+                const response = await fetch('http://localhost:3006/api/produtos');
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP: ${response.status}`);
+                }
+                
+                const produtos = await response.json();
+                console.log('Produtos carregados:', produtos);
+                
+                resultado.innerHTML = `
+                    <h2>Produtos carregados: ${produtos.length}</h2>
+                    <pre>${JSON.stringify(produtos, null, 2)}</pre>
+                `;
+            } catch (error) {
+                console.error('Erro ao carregar produtos:', error);
+                resultado.innerHTML = `<p style="color: red">Erro: ${error.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>

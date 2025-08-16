@@ -1,0 +1,206 @@
+{
+  "sistema": {
+    "nome": "Shopping System Multi-Lojas",
+    "versao": "1.0.0",
+    "ativo": false,
+    "modo_debug": true
+  },
+  "banco_dados": {
+    "host": "localhost",
+    "usuario": "root",
+    "senha": "",
+    "database": "shopping",
+    "porta": 3306,
+    "charset": "utf8mb4",
+    "timezone": "America/Sao_Paulo"
+  },
+  "servidor": {
+    "porta": 3000,
+    "host": "localhost",
+    "cors_enabled": true,
+    "cors_origins": ["*"],
+    "upload_max_size": "10MB",
+    "upload_allowed_types": ["image/jpeg", "image/png", "image/gif", "image/webp"]
+  },
+  "loja_default": {
+    "razao_social": "Loja Principal LTDA",
+    "fantasia": "Loja Principal",
+    "cnpj": "12.345.678/0001-90",
+    "inscricao_estadual": "123456789",
+    "email": "contato@lojaprincipal.com.br",
+    "telefone": "(11) 99999-9999",
+    "endereco": {
+      "rua": "Rua Principal, 123",
+      "bairro": "Centro",
+      "cidade": "São Paulo",
+      "estado": "SP",
+      "cep": "01000-000"
+    }
+  },
+  "uploads": {
+    "diretorio": "./uploads",
+    "diretorio_produtos": "./uploads/produtos",
+    "diretorio_lojas": "./uploads/lojas",
+    "tamanho_maximo": 10485760,
+    "tipos_permitidos": [".jpg", ".jpeg", ".png", ".gif", ".webp"],
+    "redimensionar": {
+      "ativo": true,
+      "largura_maxima": 800,
+      "altura_maxima": 600,
+      "qualidade": 85
+    }
+  },
+  "validacoes": {
+    "produto": {
+      "nome_min_length": 3,
+      "nome_max_length": 100,
+      "preco_min": 0.01,
+      "preco_max": 999999.99,
+      "estoque_min": 0,
+      "estoque_max": 999999,
+      "descricao_max_length": 1000
+    },
+    "categoria": {
+      "nome_min_length": 2,
+      "nome_max_length": 50
+    },
+    "loja": {
+      "razao_social_min_length": 5,
+      "razao_social_max_length": 100,
+      "fantasia_min_length": 2,
+      "fantasia_max_length": 50,
+      "cnpj_obrigatorio": true,
+      "email_obrigatorio": true
+    }
+  },
+  "seguranca": {
+    "rate_limiting": {
+      "ativo": true,
+      "max_requests": 100,
+      "window_minutes": 15
+    },
+    "validacao_loja_id": {
+      "ativo": true,
+      "permitir_admin_global": false
+    },
+    "logs": {
+      "ativo": true,
+      "nivel": "info",
+      "arquivo": "./logs/multi-lojas.log"
+    }
+  },
+  "cache": {
+    "ativo": false,
+    "tipo": "memory",
+    "ttl_segundos": 300,
+    "max_items": 1000
+  },
+  "apis": {
+    "prefixo": "/api",
+    "versao": "v1",
+    "documentacao": {
+      "ativo": true,
+      "rota": "/docs"
+    },
+    "paginacao": {
+      "limite_default": 20,
+      "limite_maximo": 100
+    }
+  },
+  "frontend": {
+    "tema": {
+      "cor_primaria": "#667eea",
+      "cor_secundaria": "#764ba2",
+      "cor_sucesso": "#28a745",
+      "cor_erro": "#dc3545",
+      "cor_aviso": "#ffc107"
+    },
+    "layout": {
+      "mostrar_logo_loja": true,
+      "mostrar_seletor_loja": true,
+      "mostrar_estatisticas": true,
+      "items_por_pagina": 12
+    },
+    "recursos": {
+      "upload_multiplo": true,
+      "preview_imagem": true,
+      "filtros_avancados": true,
+      "exportacao_dados": false
+    }
+  },
+  "notificacoes": {
+    "email": {
+      "ativo": false,
+      "smtp_host": "smtp.gmail.com",
+      "smtp_porta": 587,
+      "smtp_usuario": "",
+      "smtp_senha": "",
+      "remetente": "noreply@shopping.com"
+    },
+    "eventos": {
+      "nova_loja": false,
+      "produto_criado": false,
+      "produto_sem_estoque": false,
+      "categoria_criada": false
+    }
+  },
+  "backup": {
+    "automatico": {
+      "ativo": false,
+      "intervalo_horas": 24,
+      "manter_backups": 7,
+      "diretorio": "./backups"
+    },
+    "incluir": {
+      "dados": true,
+      "estrutura": true,
+      "uploads": false
+    }
+  },
+  "migracao": {
+    "backup_antes_migrar": true,
+    "validar_dados": true,
+    "modo_teste": false,
+    "rollback_automatico": true
+  },
+  "desenvolvimento": {
+    "mock_data": {
+      "ativo": false,
+      "gerar_lojas_exemplo": 3,
+      "gerar_produtos_por_loja": 10,
+      "gerar_categorias_por_loja": 5
+    },
+    "debug": {
+      "mostrar_queries": false,
+      "mostrar_requests": false,
+      "mostrar_uploads": false
+    }
+  },
+  "integracao": {
+    "webhook": {
+      "ativo": false,
+      "url": "",
+      "eventos": ["produto_criado", "produto_atualizado", "loja_criada"]
+    },
+    "api_externa": {
+      "ativo": false,
+      "base_url": "",
+      "api_key": "",
+      "timeout": 5000
+    }
+  },
+  "monitoramento": {
+    "metricas": {
+      "ativo": false,
+      "endpoint": "/metrics",
+      "incluir_sistema": true,
+      "incluir_banco": true
+    },
+    "health_check": {
+      "ativo": true,
+      "endpoint": "/health",
+      "verificar_banco": true,
+      "verificar_uploads": true
+    }
+  }
+}

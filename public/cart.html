@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Carrinho de compras - Finalize sua compra com segurança">
+    <meta name="keywords" content="carrinho, compras, checkout, finalizar pedido">
+    <meta name="author" content="Shopping Online">
+    <title>Carrinho de Compras - Shopping Online</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="main-header" role="banner" style="background-color: yellow;">
+        <div class="container header-container">
+            <div class="header-left">
+                <h1 class="logo">
+                    <a href="index.html" class="logo-link">
+                        <i class="fas fa-shopping-bag" aria-hidden="true"></i>
+                        Sanpil
+                    </a>
+                </h1>
+            </div>
+            
+            <div class="header-center">
+                <nav class="breadcrumb" aria-label="Navegação estrutural">
+                    <ol class="breadcrumb-list">
+                        <li class="breadcrumb-item">
+                            <a href="index.html" class="breadcrumb-link">
+                                <i class="fas fa-home" aria-hidden="true"></i>
+                                Voltar pra Loja
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page" style="color: white;">
+                            <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                            Carrinho
+                        </li>
+                    </ol>
+                </nav>
+            </div>
+            
+            <div class="header-right">
+                <div class="cart-header">
+                    <div class="cart-icon-wrapper active">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="cart-main" role="main">
+        <div class="container">
+            <div class="cart-header-section">
+                <div class="cart-steps">
+                    <div class="step active">
+                        <span class="step-number">1</span>
+                        <span class="step-label">Carrinho</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span class="step-label">Pagamento</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <span class="step-label">Confirmação</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart-content" id="cart-content">
+                <div class="loading-container">
+                    <div class="loading-spinner"></div>
+                    <p class="loading-message">Carregando seu carrinho...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="main-footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-bottom">
+                <p class="copyright">
+                    &copy; 2024 Shopping Online. Todos os direitos reservados.
+                </p>
+                <div class="payment-methods">
+                    <span class="payment-text">Formas de pagamento:</span>
+                    <div class="payment-icons">
+                        <i class="fab fa-cc-visa" aria-hidden="true" title="Visa"></i>
+                        <i class="fab fa-cc-mastercard" aria-hidden="true" title="Mastercard"></i>
+                        <i class="fab fa-cc-paypal" aria-hidden="true" title="PayPal"></i>
+                        <i class="fas fa-barcode" aria-hidden="true" title="Boleto"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeCart();
+        });
+
+        function initializeCart() {
+            updateCartCount();
+            loadCartContent();
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const totalItems = cart.reduce((total, item) => total + item.quantidade, 0);
+            const cartCountElement = document.getElementById('cart-count');
+            if (cartCountElement) {
+                cartCountElement.textContent = totalItems;
+            }
+        }
+
+        function loadCartContent() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const container = document.getElementById('cart-content');
+            
+            setTimeout(() => {
+                if (cart.length === 0) {
+                    container.innerHTML = renderEmptyCart();
+                    return;
+                }
+                
+                const subtotal = cart.reduce((total, item) => total + (item.preco * item.quantidade), 0);
+                const shipping = calculateShipping(subtotal);
+                const total = subtotal + shipping;
+                
+                container.innerHTML = renderCartWithItems(cart, subtotal, shipping, total);
+            }, 800);
+        }
+
+        function renderEmptyCart() {
+            return `
+                <div class="empty-cart">
+                    <div class="empty-cart-icon">
+                        <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                    </div>
+                    <h2 class="empty-cart-title">Seu carrinho está vazio</h2>
+                    <p class="empty-cart-description">
+                        Que tal adicionar alguns produtos incríveis?
+                    </p>
+                    <a href="index.html" class="btn btn-primary">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                        Continuar comprando
+                    </a>
+                </div>
+            `;
+        }
+
+        function renderCartWithItems(cart, subtotal, shipping, total) {
+            return `
+                <div class="cart-layout">
+                    <div class="cart-items-section">
+                        <div class="cart-items-header">
+                            <h2 class="section-title">
+                                <i class="fas fa-list" aria-hidden="true"></i>
+                                Itens do Carrinho
+                            </h2>
+                            <span class="items-count">${cart.length} ${cart.length === 1 ? 'item' : 'itens'}</span>
+                        </div>
+                        
+                        <div class="cart-items-list">
+                            ${cart.map((item, index) => renderCartItem(item, index)).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="cart-summary-section">
+                        <div class="cart-summary">
+                            <h3 class="summary-title">
+                                <i class="fas fa-calculator" aria-hidden="true"></i>
+                                Resumo do Pedido
+                            </h3>
+                            
+                            <div class="summary-details">
+                                <div class="summary-line">
+                                    <span class="summary-label">Subtotal (${cart.length} ${cart.length === 1 ? 'item' : 'itens'})</span>
+                                    <span class="summary-value">R$ ${formatPrice(subtotal)}</span>
+                                </div>
+                                <div class="summary-line">
+                                    <span class="summary-label">Frete</span>
+                                    <span class="summary-value ${shipping === 0 ? 'free-shipping' : ''}">
+                                        ${shipping === 0 ? 'Grátis' : 'R$ ' + formatPrice(shipping)}
+                                    </span>
+                                </div>
+                                ${shipping === 0 ? '<div class="free-shipping-info"><i class="fas fa-truck" aria-hidden="true"></i> Frete grátis para compras acima de R$ 100,00</div>' : ''}
+                                <div class="summary-divider"></div>
+                                <div class="summary-total">
+                                    <span class="total-label">Total</span>
+                                    <span class="total-value">R$ ${formatPrice(total)}</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-success btn-checkout" onclick="proceedToCheckout()">
+                                <i class="fas fa-credit-card" aria-hidden="true"></i>
+                                Finalizar Compra
+                            </button>
+                        </div>
+                        
+                        <div class="cart-actions">
+                            <a href="index.html" class="btn btn-outline">
+                                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                                Continuar comprando
+                            </a>
+                            <button class="btn btn-danger" onclick="clearCart()">
+                                <i class="fas fa-trash" aria-hidden="true"></i>
+                                Limpar carrinho
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCartItem(item, index) {
+            return `
+                <div class="cart-item" data-index="${index}">
+                    <div class="item-image">
+                        <img src="${item.imagem || '/img/product-placeholder.png'}" 
+                             alt="${item.nome}" 
+                             class="product-image"
+                             loading="lazy">
+                    </div>
+                    
+                    <div class="item-details">
+                        <h3 class="item-name">${item.nome}</h3>
+                        <p class="item-price">R$ ${formatPrice(item.preco)}</p>
+                    </div>
+                    
+                    <div class="item-quantity">
+                        <label class="quantity-label" for="qty-${index}">Quantidade:</label>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn" 
+                                    onclick="updateQuantity(${index}, ${item.quantidade - 1})"
+                                    aria-label="Diminuir quantidade"
+                                    ${item.quantidade <= 1 ? 'disabled' : ''}>
+                                <i class="fas fa-minus" aria-hidden="true"></i>
+                            </button>
+                            <input type="number" 
+                                   id="qty-${index}"
+                                   class="quantity-input" 
+                                   value="${item.quantidade}" 
+                                   min="1" 
+                                   max="99"
+                                   onchange="updateQuantity(${index}, this.value)"
+                                   aria-label="Quantidade do produto">
+                            <button class="quantity-btn" 
+                                    onclick="updateQuantity(${index}, ${item.quantidade + 1})"
+                                    aria-label="Aumentar quantidade">
+                                <i class="fas fa-plus" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="item-subtotal">
+                        <span class="subtotal-label">Subtotal:</span>
+                        <span class="subtotal-value">R$ ${formatPrice(item.preco * item.quantidade)}</span>
+                    </div>
+                    
+                    <div class="item-actions">
+                        <button class="btn-remove" 
+                                onclick="removeItem(${index})"
+                                aria-label="Remover ${item.nome} do carrinho">
+                            <i class="fas fa-trash" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatPrice(price) {
+            return price.toFixed(2).replace('.', ',');
+        }
+
+        function calculateShipping(subtotal) {
+            return subtotal >= 100 ? 0 : 15.90;
+        }
+
+        function updateQuantity(index, newQuantity) {
+            const quantity = parseInt(newQuantity);
+            if (isNaN(quantity) || quantity < 1) return;
+            
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (index >= 0 && index < cart.length) {
+                cart[index].quantidade = quantity;
+                localStorage.setItem('cart', JSON.stringify(cart));
+                loadCartContent();
+                updateCartCount();
+            }
+        }
+
+        function removeItem(index) {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (index >= 0 && index < cart.length) {
+                const itemName = cart[index].nome;
+                if (confirm(`Tem certeza que deseja remover "${itemName}" do carrinho?`)) {
+                    cart.splice(index, 1);
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    loadCartContent();
+                    updateCartCount();
+                }
+            }
+        }
+
+        function clearCart() {
+            if (confirm('Tem certeza que deseja limpar todo o carrinho?')) {
+                localStorage.setItem('cart', JSON.stringify([]));
+                loadCartContent();
+                updateCartCount();
+            }
+        }
+
+        function proceedToCheckout() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart.length === 0) {
+                alert('Seu carrinho está vazio!');
+                return;
+            }
+            
+            // Redirecionar para a página de checkout
+            window.location.href = 'checkout.html';
+        }
+    </script>
+</body>
+</html>

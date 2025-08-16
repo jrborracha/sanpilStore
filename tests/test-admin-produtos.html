@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 Teste Admin Produtos</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .test-section { background: white; padding: 20px; margin: 20px 0; border-radius: 10px; }
+        .log { background: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; margin: 10px 0; max-height: 300px; overflow-y: auto; font-family: monospace; font-size: 12px; white-space: pre-wrap; }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .info { color: #17a2b8; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #f8f9fa; }
+        .product-image { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Teste Admin Produtos</h1>
+    
+    <div class="test-section">
+        <h2>📋 Estado das Funções</h2>
+        <div id="funcoes-log" class="log"></div>
+        <button onclick="verificarFuncoes()">Verificar Funções</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>🔄 Teste Manual de Carregamento</h2>
+        <div id="manual-log" class="log"></div>
+        <button onclick="carregarProdutosManual()">Carregar Produtos Manual</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>📊 Resultado da Tabela</h2>
+        <table id="produtosTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Imagem</th>
+                    <th>Nome</th>
+                    <th>Categoria</th>
+                    <th>Preço</th>
+                    <th>Estoque</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Carregar scripts igual ao admin.html -->
+    <script src="js/categorias.js"></script>
+    <script src="js/produtos.js"></script>
+    
+    <script>
+        function log(elementId, message, type = 'info') {
+            const now = new Date().toLocaleTimeString();
+            const logEl = document.getElementById(elementId);
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : 'info';
+            logEl.innerHTML += `<span class="${className}">[${now}] ${message}</span>\n`;
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+
+        function verificarFuncoes() {
+            const logId = 'funcoes-log';
+            document.getElementById(logId).innerHTML = '';
+            
+            log(logId, '🔍 Verificando funções disponíveis...', 'info');
+            
+            const funcoes = [
+                'fetchProdutos',
+                'renderizarTabelaProdutos',
+                'criarProduto',
+                'editarProduto',
+                'salvarProduto'
+            ];
+            
+            funcoes.forEach(func => {
+                const available = typeof window[func];
+                log(logId, `  ${func}: ${available}`, available === 'function' ? 'success' : 'error');
+            });
+            
+            // Verificar elementos DOM
+            const produtosTable = document.getElementById('produtosTable');
+            const tbody = produtosTable ? produtosTable.querySelector('tbody') : null;
+            
+            log(logId, `📋 Tabela produtosTable existe: ${!!produtosTable}`, produtosTable ? 'success' : 'error');
+            log(logId, `📋 Tbody existe: ${!!tbody}`, tbody ? 'success' : 'error');
+        }
+
+        async function carregarProdutosManual() {
+            const logId = 'manual-log';
+            document.getElementById(logId).innerHTML = '';
+            
+            log(logId, '🔄 Iniciando carregamento manual...', 'info');
+            
+            try {
+                // Teste 1: API direta
+                log(logId, '📡 Testando API direta...', 'info');
+                const response = await fetch('http://localhost:3006/api/produtos');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const produtos = await response.json();
+                log(logId, `✅ API retornou ${produtos.length} produtos`, 'success');
+                
+                if (produtos.length > 0) {
+                    log(logId, `📦 Primeiro produto: ${produtos[0].nome}`, 'info');
+                }
+                
+                // Teste 2: fetchProdutos se disponível
+                if (typeof fetchProdutos === 'function') {
+                    log(logId, '🔄 Testando fetchProdutos()...', 'info');
+                    await fetchProdutos();
+                    log(logId, '✅ fetchProdutos() executada', 'success');
+                } else {
+                    log(logId, '❌ fetchProdutos não disponível', 'error');
+                }
+                
+                // Teste 3: Renderização manual
+                log(logId, '🎨 Renderizando produtos manualmente...', 'info');
+                const tbody = document.querySelector('#produtosTable tbody');
+                
+                if (tbody) {
+                    tbody.innerHTML = '';
+                    
+                    produtos.forEach(produto => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${produto.produto_id}</td>
+                            <td>
+                                <img src="${produto.imagem ? (produto.imagem.startsWith('/') ? produto.imagem : '/' + produto.imagem) : '/images/produto-sem-imagem.jpg'}" 
+                                     alt="${produto.nome}" 
+                                     class="product-image"
+                                     onerror="this.src='/images/produto-sem-imagem.jpg'">
+                            </td>
+                            <td>
+                                <div>
+                                    <div style="font-weight: bold;">${produto.nome}</div>
+                                    ${produto.descricao ? `<small style="color: #666;">${produto.descricao}</small>` : ''}
+                                </div>
+                            </td>
+                            <td>${produto.categoria_nome || '-'}</td>
+                            <td>R$ ${parseFloat(produto.preco).toFixed(2)}</td>
+                            <td>${produto.estoque || 0}</td>
+                            <td>
+                                <span style="background: #28a745; color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px;">
+                                    ${produto.status || 'ativo'}
+                                </span>
+                            </td>
+                            <td>
+                                <button style="background: #007bff; color: white; border: none; padding: 4px 8px; border-radius: 3px; margin: 2px; cursor: pointer;">Editar</button>
+                                <button style="background: #dc3545; color: white; border: none; padding: 4px 8px; border-radius: 3px; margin: 2px; cursor: pointer;">Excluir</button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                    
+                    log(logId, `✅ ${produtos.length} produtos renderizados manualmente na tabela!`, 'success');
+                } else {
+                    log(logId, '❌ Tbody não encontrado', 'error');
+                }
+                
+            } catch (error) {
+                log(logId, `❌ Erro: ${error.message}`, 'error');
+            }
+        }
+
+        // Aguardar carregamento e executar verificações
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Página de teste carregada');
+            
+            setTimeout(() => {
+                verificarFuncoes();
+            }, 1000);
+            
+            setTimeout(() => {
+                carregarProdutosManual();
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

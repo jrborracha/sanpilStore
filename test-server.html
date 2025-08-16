@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste do Servidor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .loading { background-color: #fff3cd; border-color: #ffeaa7; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Teste do Servidor Multi-Lojas</h1>
+    
+    <div class="test-section">
+        <h3>Status do Servidor</h3>
+        <button onclick="testarServidor()">Testar Conexão</button>
+        <div id="servidor-status"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>API de Categorias</h3>
+        <button onclick="testarCategorias()">Testar Categorias</button>
+        <div id="categorias-status"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>API de Produtos</h3>
+        <button onclick="testarProdutos()">Testar Produtos</button>
+        <div id="produtos-status"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>API de Lojas</h3>
+        <button onclick="testarLojas()">Testar Lojas</button>
+        <div id="lojas-status"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Teste Completo</h3>
+        <button onclick="testarTudo()">Executar Todos os Testes</button>
+        <div id="teste-completo"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3006';
+        
+        function setStatus(elementId, message, type = 'loading') {
+            const element = document.getElementById(elementId);
+            element.className = `test-section ${type}`;
+            element.innerHTML = message;
+        }
+        
+        async function testarServidor() {
+            setStatus('servidor-status', '🔄 Testando conexão com o servidor...', 'loading');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/test`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (response.ok) {
+                    const data = await response.text();
+                    setStatus('servidor-status', `✅ Servidor funcionando!<br><pre>${data}</pre>`, 'success');
+                } else {
+                    setStatus('servidor-status', `❌ Servidor respondeu com erro: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                setStatus('servidor-status', `❌ Erro de conexão: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testarCategorias() {
+            setStatus('categorias-status', '🔄 Testando API de categorias...', 'loading');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/categorias`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    setStatus('categorias-status', `✅ API de categorias funcionando!<br>Encontradas ${data.length} categorias<br><pre>${JSON.stringify(data.slice(0, 2), null, 2)}</pre>`, 'success');
+                } else {
+                    setStatus('categorias-status', `❌ API de categorias com erro: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                setStatus('categorias-status', `❌ Erro na API de categorias: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testarProdutos() {
+            setStatus('produtos-status', '🔄 Testando API de produtos...', 'loading');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/produtos`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    setStatus('produtos-status', `✅ API de produtos funcionando!<br>Encontrados ${data.length} produtos<br><pre>${JSON.stringify(data.slice(0, 2), null, 2)}</pre>`, 'success');
+                } else {
+                    setStatus('produtos-status', `❌ API de produtos com erro: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                setStatus('produtos-status', `❌ Erro na API de produtos: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testarLojas() {
+            setStatus('lojas-status', '🔄 Testando API de lojas...', 'loading');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/lojas`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    setStatus('lojas-status', `✅ API de lojas funcionando!<br>Encontradas ${data.length} lojas<br><pre>${JSON.stringify(data.slice(0, 2), null, 2)}</pre>`, 'success');
+                } else {
+                    setStatus('lojas-status', `❌ API de lojas com erro: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                setStatus('lojas-status', `❌ Erro na API de lojas: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testarTudo() {
+            setStatus('teste-completo', '🔄 Executando todos os testes...', 'loading');
+            
+            await testarServidor();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testarCategorias();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testarProdutos();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testarLojas();
+            
+            setStatus('teste-completo', '✅ Todos os testes concluídos! Verifique os resultados acima.', 'success');
+        }
+        
+        // Executar teste básico ao carregar a página
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 Página de teste carregada');
+            testarServidor();
+        });
+    </script>
+</body>
+</html>

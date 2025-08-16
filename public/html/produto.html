@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Produto</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/produto.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container header-container">
+            <h1 class="logo"><a href="/">Shopping</a></h1>
+            <form class="search-form" role="search" aria-label="Buscar produtos">
+                <div class="search-container">
+                    <input type="text" placeholder="Pesquisar produtos..." class="search-input" aria-label="Campo de busca">
+                    <button type="submit" class="search-button" aria-label="Buscar">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </form>
+            <div class="user-profile">
+                <div class="user-avatar">
+                    <img src="/img/user-avatar.png" alt="Foto do usuário">
+                </div>
+                <span class="user-name">JrBorracha</span>
+            </div>
+            <div class="cart-header">
+                <span class="cart-title">Seu Carrinho</span>
+                <button class="cart-icon-button" onclick="irParaCarrinho()" aria-label="Ver carrinho">
+                    <div class="cart-icon-wrapper">
+                        <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                        <span id="cart-count" class="cart-count" aria-live="polite">0</span>
+                    </div>
+                </button>
+                <!-- Mini Carrinho -->
+                <div id="mini-cart" class="mini-cart">
+                    <div class="mini-cart-header">Meu Carrinho</div>
+                    <div id="mini-cart-items" class="mini-cart-items">
+                        <!-- Itens do mini-carrinho serão inseridos aqui -->
+                    </div>
+                    <div class="mini-cart-footer">
+                        <div class="mini-cart-total">
+                            <span>Total:</span>
+                            <span id="mini-cart-total-value">R$ 0,00</span>
+                        </div>
+                        <button class="mini-cart-button" onclick="window.location.href='cart.html'">Ver Carrinho</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="btn-voltar-container">
+            <a href="/" class="btn-voltar">
+                <i class="fas fa-arrow-left"></i> Voltar para Produtos
+            </a>
+        </div>
+        
+        <div id="produto-container">
+            <div class="loader">
+                <div class="loader-spinner"></div>
+                <p>Carregando detalhes do produto...</p>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="main-footer">
+        <div class="container">
+            <p>&copy; 2023 Shopping. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicialização do carrinho
+            let carrinho = JSON.parse(localStorage.getItem('cart')) || [];
+            atualizarContadorCarrinho();
+            updateMiniCart();
+            
+            // Configurar o formulário de pesquisa
+            const searchForm = document.querySelector('.search-form');
+            const searchInput = document.querySelector('.search-input');
+            
+            searchForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const termoPesquisa = searchInput.value.trim();
+                if (termoPesquisa) {
+                    // Redirecionar para a página inicial com o parâmetro de pesquisa
+                    window.location.href = `/?q=${encodeURIComponent(termoPesquisa)}`;
+                }
+            });
+            
+            // Obter ID do produto da URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const produtoId = urlParams.get('id');
+            
+            // Carregar detalhes do produto
+            carregarDetalhesProduto(produtoId);
+            
+            // Adicionar função para normalizar imagens
+            window.ajustarImagem = function(imagem) {
+                // Remove a classe de carregamento
+                if (imagem.parentElement) {
+                    imagem.parentElement.classList.remove('loading');
+                }
+                
+                // Verificar proporção da imagem
+                const proporcao = imagem.naturalWidth / imagem.naturalHeight;
+                
+                // Se a imagem for muito alta e estreita
+                if (proporcao < 0.5) {
+                    imagem.style.maxHeight = '80%';
+                    imagem.style.maxWidth = '60%';
+                }
+                
+                // Se a imagem for muito larga e baixa
+                if (proporcao > 2.5) {
+                    imagem.style.maxWidth = '90%';
+                    imagem.style.maxHeight = '60%';
+                }
+                
+                // Se a imagem for muito pequena
+                if (imagem.naturalWidth < 200 || imagem.naturalHeight < 200) {
+                    imagem.style.maxWidth = '70%';
+                    imagem.style.maxHeight = '70%';
+                }
+            };
+            
+            /**
+             * Carrega os detalhes do produto da API
+             */
+            async function carregarDetalhesProduto(id) {
+                if (!id) {
+                    exibirErro('ID do produto não foi especificado na URL');
+                    return;
+                }
+                
+                try {
+                    // Primeira tentativa: usar API REST com o ID do produto
+                    let url = `/api/produtos/${id}`;
+                    let response = await fetch(url);
+                    
+                    // Se não encontrar, tentar com todos os produtos e filtrar
+                    if (!response.ok) {
+                        console.log('Produto não encontrado com ID específico, buscando na lista completa...');
+                        url = '/api/produtos';
+                        response = await fetch(url);
+                        
+                        if (!response.ok) {
+                            throw new Error('Falha ao carregar produtos da API');
+                        }
+                        
+                        const produtos = await response.json();
+                        // Tenta encontrar o produto pelo ID ou produto_id
+                        const produto = produtos.find(p => 
+                            p.id == id || 
+                            p.produto_id == id || 
+                            (p.sku && p.sku == id)
+                        );
+                        
+                        if (!produto) {
+                            throw new Error('Produto não encontrado');
+                        }
+                        
+                        renderizarProduto(produto);
+                    } else {
+                        // Produto encontrado diretamente
+                        const produto = await response.json();
+                        renderizarProduto(produto);
+                    }
+                } catch (error) {
+                    console.error('Erro ao carregar produto:', error);
+                    exibirErro(`Não foi possível carregar o produto: ${error.message}`);
+                }
+            }
+            
+            /**
+             * Renderiza os detalhes do produto na página
+             */
+            function renderizarProduto(produto) {
+                console.log('Produto carregado:', produto);
+                
+                // Ajusta o título da página
+                document.title = `${produto.nome || produto.name} - Shopping`;
+                
+                // Normalizar campos (diferentes APIs podem usar nomes diferentes)
+                const dadosProduto = {
+                    id: produto.produto_id || produto.id,
+                    nome: produto.nome || produto.name,
+                    descricao: produto.descricao || produto.description || 'Sem descrição',
+                    preco: parseFloat(produto.preco || produto.price),
+                    imagem: prepararURLImagem(produto.imagem || produto.image || '/img/product-placeholder.png'),
+                    estoque: parseInt(produto.estoque || produto.stock || 10),
+                    estoqueMin: parseInt(produto.estoque_min || produto.min_stock || 5),
+                    categoria: produto.categoria_nome || produto.category || 'Sem categoria',
+                    marca: produto.marca || produto.brand || '',
+                    desconto: parseFloat(produto.desconto || produto.discount || 0),
+                    status: produto.status || 'ativo',
+                    sku: produto.sku || '',
+                    peso: produto.peso || produto.weight || null,
+                    fornecedor: produto.fornecedor || produto.supplier || ''
+                };
+                
+                // Função para preparar a URL da imagem
+                function prepararURLImagem(url) {
+                    if (!url) return '/img/product-placeholder.png';
+                    
+                    // Se a URL já começar com http ou https, retorna a URL original
+                    if (url.startsWith('http://') || url.startsWith('https://')) {
+                        return url;
+                    }
+                    
+                    // Se a URL começar com uma barra, considera como um caminho absoluto no servidor
+                    if (url.startsWith('/')) {
+                        return url;
+                    }
+                    
+                    // Caso contrário, adiciona o caminho base
+                    return '/' + url.replace(/^\.\//, '');
+                }
+                
+                // Determinar status do estoque
+                let estoqueStatus = '';
+                if (dadosProduto.estoque <= 0) {
+                    estoqueStatus = '<span class="estoque-indisponivel">Fora de estoque</span>';
+                } else if (dadosProduto.estoque < dadosProduto.estoqueMin) {
+                    estoqueStatus = `<span class="estoque-baixo">Apenas ${dadosProduto.estoque} em estoque - Compre já!</span>`;
+                } else {
+                    estoqueStatus = `<span class="estoque-disponivel">Em estoque: ${dadosProduto.estoque} unidades</span>`;
+                }
+                
+                // Determinar status do produto
+                let statusClass = 'status-ativo';
+                let statusText = 'Ativo';
+                
+                if (dadosProduto.status === 'inativo') {
+                    statusClass = 'status-inativo';
+                    statusText = 'Inativo';
+                } else if (dadosProduto.status === 'promocao' || dadosProduto.desconto > 0) {
+                    statusClass = 'status-promocao';
+                    statusText = 'Promoção';
+                }
+                
+                // Calcular preço com desconto
+                const precoOriginal = dadosProduto.preco;
+                const temDesconto = dadosProduto.desconto > 0;
+                const percentualDesconto = temDesconto ? dadosProduto.desconto : 0;
+                const precoComDesconto = temDesconto ? precoOriginal * (1 - percentualDesconto / 100) : precoOriginal;
+                const valorParcela = (precoComDesconto / 12).toFixed(2).replace('.', ',');
+                
+                // Atualizar conteúdo da página
+                const container = document.getElementById('produto-container');
+                
+                container.innerHTML = `
+                    <div class="produto-detalhes">
+                        <div class="produto-imagem loading">
+                            <img 
+                                src="${dadosProduto.imagem}" 
+                                alt="${dadosProduto.nome}" 
+                                class="produto-foto"
+                                onerror="this.src='/img/product-placeholder.png'; this.classList.add('produto-foto-placeholder'); window.ajustarImagem(this);"
+                                onload="window.ajustarImagem(this);"
+                            >
+                        </div>
+                        <div class="produto-info">
+                            <div class="produto-header">
+                                <h1 class="produto-titulo">${dadosProduto.nome}</h1>
+                                <span class="status-tag ${statusClass}">${statusText}</span>
+                            </div>
+                            
+                            <div class="produto-categorias">
+                                <span class="produto-categoria">Categoria: ${dadosProduto.categoria}</span>
+                                ${dadosProduto.marca ? `<span class="produto-categoria">Marca: ${dadosProduto.marca}</span>` : ''}
+                            </div>
+                            
+                            <p class="produto-descricao">${dadosProduto.descricao}</p>
+                            <div class="estoque-info">${estoqueStatus}</div>
+                            
+                            <div class="preco-container">
+                                ${temDesconto ? `
+                                    <div class="preco-original">
+                                        R$ ${precoOriginal.toFixed(2).replace('.', ',')}
+                                    </div>
+                                    <div class="preco-com-desconto">
+                                        <span class="preco-atual">R$ ${precoComDesconto.toFixed(2).replace('.', ',')}</span>
+                                        <span class="desconto-tag">${percentualDesconto}% OFF</span>
+                                    </div>
+                                ` : `
+                                    <div class="preco-com-desconto">
+                                        <span class="preco-atual">R$ ${precoOriginal.toFixed(2).replace('.', ',')}</span>
+                                    </div>
+                                `}
+                                <div class="preco-parcelado">
+                                    em 12x R$ ${valorParcela} sem juros
+                                </div>
+                            </div>
+                            
+                            <div class="produto-compra-container">
+                                <div class="quantidade-controle">
+                                    <button onclick="alterarQuantidade(-1)">-</button>
+                                    <input type="number" id="quantidade" value="1" min="1" max="${dadosProduto.estoque}" onchange="validarQuantidade()">
+                                    <button onclick="alterarQuantidade(1)">+</button>
+                                </div>
+                                <button id="btn-adicionar" class="btn-comprar" onclick="adicionarAoCarrinhoProduto(${dadosProduto.id})" ${dadosProduto.estoque <= 0 ? 'disabled' : ''}>
+                                    ${dadosProduto.estoque <= 0 ? 'Produto Indisponível' : 'Adicionar ao Carrinho'}
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="produto-tabs">
+                            <div class="tabs">
+                                <div class="tab active" onclick="mudarAba('descricao')">Descrição</div>
+                                <div class="tab" onclick="mudarAba('especificacoes')">Especificações</div>
+                                <div class="tab" onclick="mudarAba('envio')">Envio</div>
+                            </div>
+                            
+                            <div id="descricao" class="tab-content active">
+                                <h3>Descrição do Produto</h3>
+                                <p>${dadosProduto.descricao}</p>
+                            </div>
+                            
+                            <div id="especificacoes" class="tab-content">
+                                <h3>Especificações Técnicas</h3>
+                                <table class="especificacoes-tabela">
+                                    <tr>
+                                        <th>Código</th>
+                                        <td>${dadosProduto.id}</td>
+                                    </tr>
+                                    ${dadosProduto.sku ? `
+                                    <tr>
+                                        <th>SKU</th>
+                                        <td>${dadosProduto.sku}</td>
+                                    </tr>
+                                    ` : ''}
+                                    <tr>
+                                        <th>Marca</th>
+                                        <td>${dadosProduto.marca || 'Não informada'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Categoria</th>
+                                        <td>${dadosProduto.categoria}</td>
+                                    </tr>
+                                    ${dadosProduto.peso ? `
+                                    <tr>
+                                        <th>Peso</th>
+                                        <td>${dadosProduto.peso} kg</td>
+                                    </tr>
+                                    ` : ''}
+                                    <tr>
+                                        <th>Fornecedor</th>
+                                        <td>${dadosProduto.fornecedor || 'Não informado'}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <div id="envio" class="tab-content">
+                                <h3>Informações de Envio</h3>
+                                ${dadosProduto.peso ? `
+                                <p>Peso: ${dadosProduto.peso} kg</p>
+                                ` : ''}
+                                <p>Frete calculado no checkout</p>
+                                <p>Prazo de entrega: 3 a 7 dias úteis após a confirmação do pagamento</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Guardar dados do produto para uso posterior
+                window.dadosProduto = dadosProduto;
+            }
+            
+            /**
+             * Exibe mensagem de erro quando não é possível carregar o produto
+             */
+            function exibirErro(mensagem) {
+                const container = document.getElementById('produto-container');
+                container.innerHTML = `
+                    <div class="error-message">
+                        <h3>Ops! Ocorreu um erro</h3>
+                        <p>${mensagem}</p>
+                        <p>Por favor, tente novamente mais tarde ou retorne à página de produtos.</p>
+                        <a href="/" class="btn-voltar btn-voltar-erro">
+                            <i class="fas fa-arrow-left"></i> Voltar para Produtos
+                        </a>
+                    </div>
+                `;
+            }
+            
+            /**
+             * Atualiza o contador de itens no carrinho
+             */
+            function atualizarContadorCarrinho() {
+                const carrinho = JSON.parse(localStorage.getItem('cart')) || [];
+                const contadorCarrinho = document.getElementById('cart-count');
+                const quantidade = carrinho.reduce((total, item) => total + item.quantidade, 0);
+                contadorCarrinho.textContent = quantidade;
+            }
+
+            /**
+             * Atualiza o mini-carrinho
+             */
+            function updateMiniCart() {
+                const cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+                const miniCartItems = document.getElementById('mini-cart-items');
+                const miniCartTotal = document.getElementById('mini-cart-total-value');
+                const miniCart = document.getElementById('mini-cart');
+
+                if (cartItems.length === 0) {
+                    miniCartItems.innerHTML = '<div style="padding: 1rem; text-align: center;">Carrinho vazio</div>';
+                    miniCartTotal.textContent = 'R$ 0,00';
+                    if (miniCart.classList.contains('show')) {
+                        miniCart.classList.remove('show');
+                    }
+                    return;
+                }
+
+                const total = cartItems.reduce((total, item) => total + (item.preco * item.quantidade), 0);
+                miniCartTotal.textContent = `R$ ${total.toFixed(2)}`;
+
+                const itemsToShow = cartItems.slice(0, 3);
+                miniCartItems.innerHTML = itemsToShow.map((item, idx) => `
+                    <div class="mini-cart-item" data-index="${idx}">
+                        <img src="${item.imagem || '/img/product-placeholder.png'}" alt="${item.nome}">
+                        <div class="mini-cart-item-info">
+                            <div class="mini-cart-item-name">${item.nome}</div>
+                            <div class="mini-cart-item-details">
+                                <span class="mini-cart-qv">
+                                    <span class="mini-cart-qty">${item.quantidade}x</span>
+                                    <span class="mini-cart-item-price">R$ ${parseFloat(item.preco).toFixed(2)}</span>
+                                </span>
+                            </div>
+                        </div>
+                        <button class="mini-cart-remove" title="Remover item" data-index="${idx}">🗑️</button>
+                    </div>
+                `).join('');
+
+                if (cartItems.length > 3) {
+                    miniCartItems.innerHTML += `
+                        <div style="padding: 0.5rem 1rem; text-align: center; font-size: 0.9rem; color: #777;">
+                            E mais ${cartItems.length - 3} ${cartItems.length - 3 === 1 ? 'item' : 'itens'}...
+                        </div>
+                    `;
+                }
+
+                document.querySelectorAll('.mini-cart-remove').forEach(btn => {
+                    btn.onclick = function(e) {
+                        e.stopPropagation();
+                        const idx = parseInt(btn.getAttribute('data-index'));
+                        removeMiniCartItem(idx);
+                    };
+                });
+            }
+
+            function removeMiniCartItem(idx) {
+                const cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+                cartItems.splice(idx, 1);
+                localStorage.setItem('cart', JSON.stringify(cartItems));
+                atualizarContadorCarrinho();
+                updateMiniCart();
+            }
+
+            /**
+             * Exibe/oculta o mini-carrinho
+             */
+            function toggleMiniCart() {
+                const miniCart = document.getElementById('mini-cart');
+                miniCart.classList.toggle('show');
+                
+                // Fechar o mini-carrinho quando clicar fora dele
+                if (miniCart.classList.contains('show')) {
+                    document.addEventListener('click', closeMiniCart);
+                } else {
+                    document.removeEventListener('click', closeMiniCart);
+                }
+            }
+
+            /**
+             * Fecha o mini-carrinho quando clicar fora dele
+             */
+            function closeMiniCart(event) {
+                const miniCart = document.getElementById('mini-cart');
+                const cartIcon = document.querySelector('.cart-icon-button');
+                
+                if (!miniCart.contains(event.target) && !cartIcon.contains(event.target)) {
+                    miniCart.classList.remove('show');
+                    document.removeEventListener('click', closeMiniCart);
+                }
+            }
+        });
+        
+        /**
+         * Altera a quantidade de itens do produto a ser adicionado
+         */
+        function alterarQuantidade(valor) {
+            const inputQuantidade = document.getElementById('quantidade');
+            let quantidade = parseInt(inputQuantidade.value) + valor;
+            
+            // Validar a quantidade
+            if (quantidade < 1) quantidade = 1;
+            
+            const maxEstoque = parseInt(inputQuantidade.max);
+            if (quantidade > maxEstoque) quantidade = maxEstoque;
+            
+            inputQuantidade.value = quantidade;
+        }
+        
+        /**
+         * Valida a quantidade digitada manualmente
+         */
+        function validarQuantidade() {
+            const inputQuantidade = document.getElementById('quantidade');
+            let quantidade = parseInt(inputQuantidade.value);
+            
+            if (isNaN(quantidade) || quantidade < 1) {
+                quantidade = 1;
+            }
+            
+            const maxEstoque = parseInt(inputQuantidade.max);
+            if (quantidade > maxEstoque) {
+                quantidade = maxEstoque;
+            }
+            
+            inputQuantidade.value = quantidade;
+        }
+        
+        /**
+         * Adiciona o produto ao carrinho
+         */
+        function adicionarAoCarrinhoProduto() {
+            const produto = window.dadosProduto;
+            if (!produto) return;
+            const quantidade = parseInt(document.getElementById('quantidade').value);
+            let carrinho = JSON.parse(localStorage.getItem('cart')) || [];
+            const idx = carrinho.findIndex(item => item.nome === produto.nome);
+            if (idx !== -1) {
+                carrinho[idx].quantidade += quantidade;
+            } else {
+                carrinho.push({
+                    nome: produto.nome,
+                    preco: produto.preco,
+                    quantidade: quantidade,
+                    imagem: produto.imagem
+                });
+            }
+            localStorage.setItem('cart', JSON.stringify(carrinho));
+            if (typeof atualizarContadorCarrinho === 'function') atualizarContadorCarrinho();
+            if (typeof updateMiniCart === 'function') updateMiniCart();
+            // Feedback visual
+            const btnAdicionar = document.getElementById('btn-adicionar');
+            const textoOriginal = btnAdicionar.textContent;
+            btnAdicionar.classList.add('produto-adicionado');
+            btnAdicionar.textContent = 'Produto Adicionado';
+            setTimeout(() => {
+                btnAdicionar.classList.remove('produto-adicionado');
+                btnAdicionar.textContent = textoOriginal;
+            }, 2000);
+        }
+        
+        /**
+         * Muda a aba ativa na seção de detalhes do produto
+         */
+        function mudarAba(idAba) {
+            // Ocultar todos os conteúdos de aba
+            document.querySelectorAll('.tab-content').forEach(conteudo => {
+                conteudo.classList.remove('active');
+            });
+            
+            // Desmarcar todas as abas
+            document.querySelectorAll('.tab').forEach(aba => {
+                aba.classList.remove('active');
+            });
+            
+            // Ativar a aba clicada
+            document.getElementById(idAba).classList.add('active');
+            document.querySelector(`.tab[onclick="mudarAba('${idAba}')"]`).classList.add('active');
+        }
+
+        function irParaCarrinho() {
+            window.location.href = 'cart.html';
+        }
+    </script>
+</body>
+</html> 

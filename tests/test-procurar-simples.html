@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Procurar Imagem - Simples</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .demo-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .result-area {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho -->
+        <div class="text-center mb-4">
+            <h1 class="display-6 text-primary">🔍 Procurar Imagem</h1>
+            <p class="lead text-muted">Interface mais simples: apenas um input e um botão</p>
+        </div>
+        
+        <!-- Demonstração -->
+        <div class="demo-form">
+            <h5 class="mb-3">📝 Formulário de Produto</h5>
+            
+            <div class="mb-3">
+                <label for="produtoNome" class="form-label">Nome do Produto</label>
+                <input type="text" class="form-control" id="produtoNome" value="Produto de Teste" placeholder="Digite o nome do produto">
+            </div>
+            
+            <div class="mb-3">
+                <label for="produtoPreco" class="form-label">Preço</label>
+                <input type="number" class="form-control" id="produtoPreco" value="99.99" placeholder="0.00" step="0.01">
+            </div>
+            
+            <div class="mb-3">
+                <label for="produtoImagem" class="form-label">Imagem</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="produtoImagem" placeholder="Caminho da imagem">
+                    <button type="button" class="btn btn-outline-secondary" onclick="procurarImagem()" title="Procurar imagem">
+                        Procurar
+                    </button>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="uploadEAdicionarPath(this)">
+                <div class="form-text">Digite o caminho ou clique em "Procurar" para selecionar do computador</div>
+            </div>
+            
+            <div class="d-grid">
+                <button type="button" class="btn btn-success btn-lg" onclick="simularSalvamento()">
+                    💾 Salvar Produto
+                </button>
+            </div>
+        </div>
+        
+        <!-- Resultado -->
+        <div id="resultArea" class="result-area">
+            <h6>✅ Dados que seriam salvos:</h6>
+            <div id="resultContent"></div>
+        </div>
+        
+        <!-- Instruções -->
+        <div class="mt-4">
+            <h5>📋 Como Usar:</h5>
+            <ol>
+                <li><strong>Digite diretamente:</strong> Você pode digitar o caminho da imagem manualmente</li>
+                <li><strong>Use o botão "Procurar":</strong> Clique para selecionar uma imagem do seu computador</li>
+                <li><strong>Upload automático:</strong> Quando selecionar, a imagem é enviada e o caminho é adicionado ao input</li>
+                <li><strong>Edite se necessário:</strong> O input fica editável para ajustes manuais</li>
+            </ol>
+        </div>
+        
+        <!-- Vantagens -->
+        <div class="mt-4">
+            <h5>✨ Vantagens desta Abordagem:</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <ul class="list-unstyled">
+                        <li>✅ <strong>Flexibilidade:</strong> Digite ou procure</li>
+                        <li>✅ <strong>Simplicidade:</strong> Interface familiar</li>
+                        <li>✅ <strong>Controle:</strong> Pode editar o caminho</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul class="list-unstyled">
+                        <li>✅ <strong>Rapidez:</strong> Sem modals ou complexidade</li>
+                        <li>✅ <strong>Padrão:</strong> Como qualquer formulário web</li>
+                        <li>✅ <strong>Eficiência:</strong> Menos cliques</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Função para abrir o seletor de arquivo
+        function procurarImagem() {
+            document.getElementById('fileInput').click();
+        }
+        
+        // Função para fazer upload e adicionar path ao input
+        async function uploadEAdicionarPath(fileInput) {
+            const file = fileInput.files[0];
+            if (!file) return;
+            
+            // Validar se é imagem
+            if (!file.type.startsWith('image/')) {
+                alert('Por favor, selecione apenas arquivos de imagem!');
+                fileInput.value = '';
+                return;
+            }
+            
+            // Validar tamanho (10MB max)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('A imagem deve ter no máximo 10MB!');
+                fileInput.value = '';
+                return;
+            }
+            
+            // Mostrar que está processando
+            const imagemInput = document.getElementById('produtoImagem');
+            const originalPlaceholder = imagemInput.placeholder;
+            imagemInput.placeholder = 'Enviando imagem...';
+            imagemInput.disabled = true;
+            
+            // Criar FormData
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            try {
+                console.log('🚀 Enviando:', file.name);
+                
+                // Fazer upload
+                const response = await fetch('/api/produtos/upload-image', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Erro no upload');
+                }
+                
+                const result = await response.json();
+                
+                // Adicionar path ao input
+                imagemInput.value = result.path;
+                
+                console.log('✅ Caminho adicionado:', result.path);
+                
+                // Mostrar feedback visual
+                imagemInput.style.backgroundColor = '#d4edda';
+                setTimeout(() => {
+                    imagemInput.style.backgroundColor = '';
+                }, 2000);
+                
+            } catch (error) {
+                console.error('❌ Erro no upload:', error);
+                alert('Erro ao enviar imagem: ' + error.message);
+            } finally {
+                // Restaurar estado do input
+                imagemInput.placeholder = originalPlaceholder;
+                imagemInput.disabled = false;
+                
+                // Limpar input file
+                fileInput.value = '';
+            }
+        }
+        
+        // Simular salvamento do produto
+        function simularSalvamento() {
+            const dados = {
+                nome: document.getElementById('produtoNome').value,
+                preco: document.getElementById('produtoPreco').value,
+                imagem: document.getElementById('produtoImagem').value
+            };
+            
+            const resultArea = document.getElementById('resultArea');
+            const resultContent = document.getElementById('resultContent');
+            
+            resultContent.innerHTML = `
+                <div class="row">
+                    <div class="col-sm-4"><strong>Nome:</strong></div>
+                    <div class="col-sm-8">${dados.nome || '<em>Não informado</em>'}</div>
+                    
+                    <div class="col-sm-4"><strong>Preço:</strong></div>
+                    <div class="col-sm-8">R$ ${dados.preco || '0,00'}</div>
+                    
+                    <div class="col-sm-4"><strong>Imagem:</strong></div>
+                    <div class="col-sm-8">
+                        ${dados.imagem ? 
+                            `<code>${dados.imagem}</code>` : 
+                            '<em>Nenhuma imagem selecionada</em>'
+                        }
+                    </div>
+                </div>
+            `;
+            
+            resultArea.style.display = 'block';
+            resultArea.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        console.log('🔍 Sistema simples de procurar imagem carregado!');
+    </script>
+</body>
+</html> 

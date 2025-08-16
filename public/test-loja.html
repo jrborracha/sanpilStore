@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste da Classe Loja</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        input[type="text"], input[type="email"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus, input[type="email"]:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+        }
+        
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background: #0056b3;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .result {
+            background: #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .success {
+            background: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+            color: #856404;
+        }
+        
+        .console-output {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            margin-top: 20px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .loja-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .loja-card h4 {
+            margin: 0 0 10px 0;
+            color: #007bff;
+        }
+        
+        .loja-card p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-ativo {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-inativo {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏪 Teste da Classe Loja</h1>
+        
+        <!-- Formulário para criar nova loja -->
+        <div class="form-section">
+            <h3>📝 Criar Nova Loja</h3>
+            <form id="form-loja">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="razao-social">Razão Social *</label>
+                        <input type="text" id="razao-social" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fantasia">Nome Fantasia *</label>
+                        <input type="text" id="fantasia" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cnpj">CNPJ *</label>
+                        <input type="text" id="cnpj" placeholder="00.000.000/0000-00" maxlength="18" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="inscricao">Inscrição Estadual</label>
+                        <input type="text" id="inscricao">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="logomarca">URL da Logomarca</label>
+                        <input type="text" id="logomarca" placeholder="/images/logo.png">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn">Criar Loja</button>
+                <button type="button" class="btn btn-secondary" onclick="preencherExemplo()">Preencher Exemplo</button>
+                <button type="button" class="btn btn-secondary" onclick="limparFormulario()">Limpar</button>
+            </form>
+        </div>
+        
+        <!-- Botões de teste -->
+        <div class="form-section">
+            <h3>🧪 Testes e Exemplos</h3>
+            <button class="btn btn-success" onclick="executarTodosExemplos()">Executar Todos os Exemplos</button>
+            <button class="btn btn-secondary" onclick="testarValidacaoCNPJ()">Testar Validação CNPJ</button>
+            <button class="btn btn-secondary" onclick="testarValidacaoEmail()">Testar Validação Email</button>
+            <button class="btn btn-secondary" onclick="demonstrarCRUD()">Demonstrar CRUD</button>
+            <button class="btn btn-danger" onclick="limparConsole()">Limpar Console</button>
+        </div>
+        
+        <!-- Lista de lojas -->
+        <div class="form-section">
+            <h3>📋 Lojas Cadastradas</h3>
+            <div id="lista-lojas">
+                <p>Nenhuma loja cadastrada ainda.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="atualizarListaLojas()">Atualizar Lista</button>
+        </div>
+        
+        <!-- Console de saída -->
+        <div class="form-section">
+            <h3>💻 Console de Saída</h3>
+            <div id="console-output" class="console-output">Aguardando comandos...
+</div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="js/loja.js"></script>
+    <script src="js/exemplo-loja.js"></script>
+    <script>
+        // Manager global para gerenciar lojas
+        const lojaManager = new LojaManager();
+        
+        // Sobrescreve console.log para mostrar na página
+        const originalConsoleLog = console.log;
+        const consoleOutput = document.getElementById('console-output');
+        
+        console.log = function(...args) {
+            originalConsoleLog.apply(console, args);
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            consoleOutput.textContent += message + '\n';
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        };
+        
+        // Máscara para CNPJ
+        document.getElementById('cnpj').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            value = value.replace(/(\d{2})(\d)/, '$1.$2');
+            value = value.replace(/(\d{3})(\d)/, '$1.$2');
+            value = value.replace(/(\d{3})(\d)/, '$1/$2');
+            value = value.replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+            e.target.value = value;
+        });
+        
+        // Formulário de criação de loja
+        document.getElementById('form-loja').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            try {
+                const dadosLoja = {
+                    razaoSocial: document.getElementById('razao-social').value,
+                    fantasia: document.getElementById('fantasia').value,
+                    cnpj: document.getElementById('cnpj').value,
+                    inscricaoEstadual: document.getElementById('inscricao').value,
+                    logomarca: document.getElementById('logomarca').value,
+                    email: document.getElementById('email').value
+                };
+                
+                const loja = lojaManager.criarLoja(dadosLoja);
+                
+                console.log('✅ Loja criada com sucesso!');
+                console.log('ID:', loja.id);
+                console.log('Fantasia:', loja.fantasia);
+                console.log('CNPJ:', loja.cnpj);
+                console.log('Email:', loja.email);
+                console.log('---');
+                
+                limparFormulario();
+                atualizarListaLojas();
+                
+            } catch (error) {
+                console.log('❌ Erro ao criar loja:', error.message);
+            }
+        });
+        
+        function preencherExemplo() {
+            document.getElementById('razao-social').value = 'SANPIL COMERCIO DE PRODUTOS LTDA';
+            document.getElementById('fantasia').value = 'Sanpil Store';
+            document.getElementById('cnpj').value = '12.345.678/0001-90';
+            document.getElementById('inscricao').value = '123456789';
+            document.getElementById('email').value = 'contato@sanpil.com.br';
+            document.getElementById('logomarca').value = '/images/logo/logoSanpil.gif';
+        }
+        
+        function limparFormulario() {
+            document.getElementById('form-loja').reset();
+        }
+        
+        function limparConsole() {
+            consoleOutput.textContent = 'Console limpo...\n';
+        }
+        
+        function executarTodosExemplos() {
+            console.log('🚀 Executando todos os exemplos da classe Loja...');
+            console.log('='.repeat(50));
+            executarExemplosLoja();
+        }
+        
+        function testarValidacaoCNPJ() {
+            console.log('🔍 Testando validação de CNPJ...');
+            
+            const cnpjsTeste = [
+                '11.222.333/0001-81',
+                '12.345.678/0001-90',
+                '00.000.000/0000-00',
+                '123.456.789-10',
+                '11.111.111/1111-11'
+            ];
+            
+            cnpjsTeste.forEach(cnpj => {
+                const valido = Loja.validarCNPJ(cnpj);
+                console.log(`${cnpj}: ${valido ? '✅ VÁLIDO' : '❌ INVÁLIDO'}`);
+            });
+            console.log('---');
+        }
+        
+        function testarValidacaoEmail() {
+            console.log('📧 Testando validação de email...');
+            
+            const emailsTeste = [
+                'contato@empresa.com.br',
+                'usuario@gmail.com',
+                'email-invalido',
+                'sem@dominio',
+                '@semlocal.com',
+                'valido@sub.dominio.com.br'
+            ];
+            
+            emailsTeste.forEach(email => {
+                const valido = Loja.validarEmail(email);
+                console.log(`${email}: ${valido ? '✅ VÁLIDO' : '❌ INVÁLIDO'}`);
+            });
+            console.log('---');
+        }
+        
+        function demonstrarCRUD() {
+            console.log('🔄 Demonstrando operações CRUD...');
+            
+            try {
+                // Create
+                const loja1 = lojaManager.criarLoja({
+                    razaoSocial: 'DEMO EMPRESA LTDA',
+                    fantasia: 'Demo Store',
+                    cnpj: '98.765.432/0001-10',
+                    inscricaoEstadual: '987654321',
+                    logomarca: '/images/demo.png',
+                    email: 'demo@empresa.com.br'
+                });
+                
+                console.log('✅ CREATE: Loja criada -', loja1.fantasia);
+                
+                // Read
+                const lojaEncontrada = lojaManager.buscarLojaPorCNPJ('98.765.432/0001-10');
+                console.log('✅ READ: Loja encontrada -', lojaEncontrada.fantasia);
+                
+                // Update
+                lojaManager.atualizarLoja(loja1.id, {
+                    fantasia: 'Demo Store Atualizada',
+                    email: 'novo@empresa.com.br'
+                });
+                console.log('✅ UPDATE: Loja atualizada -', loja1.fantasia);
+                
+                // Delete
+                lojaManager.excluirLoja(loja1.id);
+                console.log('✅ DELETE: Loja excluída (soft delete)');
+                
+                atualizarListaLojas();
+                
+            } catch (error) {
+                console.log('❌ Erro no CRUD:', error.message);
+            }
+            console.log('---');
+        }
+        
+        function atualizarListaLojas() {
+            const listaElement = document.getElementById('lista-lojas');
+            const lojasAtivas = lojaManager.listarLojasAtivas();
+            
+            if (lojasAtivas.length === 0) {
+                listaElement.innerHTML = '<p>Nenhuma loja ativa cadastrada.</p>';
+                return;
+            }
+            
+            let html = '';
+            lojasAtivas.forEach(loja => {
+                html += `
+                    <div class="loja-card">
+                        <h4>${loja.fantasia}</h4>
+                        <p><strong>Razão Social:</strong> ${loja.razaoSocial}</p>
+                        <p><strong>CNPJ:</strong> ${loja.cnpj}</p>
+                        <p><strong>Email:</strong> ${loja.email}</p>
+                        <p><strong>Status:</strong> <span class="status-badge status-${loja.ativo ? 'ativo' : 'inativo'}">${loja.ativo ? 'Ativo' : 'Inativo'}</span></p>
+                        <p><strong>Criado em:</strong> ${loja.dataCriacao.toLocaleString('pt-BR')}</p>
+                        <button class="btn btn-secondary" onclick="editarLoja(${loja.id})">Editar</button>
+                        <button class="btn btn-danger" onclick="excluirLoja(${loja.id})">Excluir</button>
+                    </div>
+                `;
+            });
+            
+            listaElement.innerHTML = html;
+        }
+        
+        function editarLoja(id) {
+            const loja = lojaManager.buscarLojaPorId(id);
+            if (!loja) {
+                console.log('❌ Loja não encontrada');
+                return;
+            }
+            
+            const novaFantasia = prompt('Nova fantasia:', loja.fantasia);
+            const novoEmail = prompt('Novo email:', loja.email);
+            
+            if (novaFantasia !== null && novoEmail !== null) {
+                try {
+                    lojaManager.atualizarLoja(id, {
+                        fantasia: novaFantasia,
+                        email: novoEmail
+                    });
+                    
+                    console.log('✅ Loja atualizada com sucesso!');
+                    atualizarListaLojas();
+                    
+                } catch (error) {
+                    console.log('❌ Erro ao atualizar loja:', error.message);
+                }
+            }
+        }
+        
+        function excluirLoja(id) {
+            if (confirm('Tem certeza que deseja excluir esta loja?')) {
+                try {
+                    lojaManager.excluirLoja(id);
+                    console.log('✅ Loja excluída com sucesso!');
+                    atualizarListaLojas();
+                    
+                } catch (error) {
+                    console.log('❌ Erro ao excluir loja:', error.message);
+                }
+            }
+        }
+        
+        // Inicialização
+        console.log('🏪 Sistema de Teste da Classe Loja carregado!');
+        console.log('Use os botões acima para testar as funcionalidades.');
+        console.log('---');
+    </script>
+</body>
+</html>
